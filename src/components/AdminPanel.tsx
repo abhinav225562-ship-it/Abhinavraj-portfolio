@@ -34,6 +34,7 @@ async function hashPassword(password: string): Promise<string> {
 export default function AdminPanel({ onClose, darkMode }: AdminPanelProps) {
   // Authentication & Session States
   const [isAdminCreated, setIsAdminCreated] = useState<boolean | null>(null);
+  const [overrideToLogin, setOverrideToLogin] = useState<boolean>(false);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     return sessionStorage.getItem("adminSession") === "active";
   });
@@ -72,10 +73,31 @@ export default function AdminPanel({ onClose, darkMode }: AdminPanelProps) {
     setErrorMsg("");
     try {
       const status = await checkAdminExists();
-      setIsAdminCreated(status.exists);
+      if (!status.exists) {
+        // Auto-provision the default admin account: ABHINAVRAJ / ABHINAVRAJ1001
+        const hash = await hashPassword("ABHINAVRAJ1001");
+        const { supabase } = await import("../lib/supabase");
+        const tables = ["appointments", "bookings", "contacts", "inquiries"];
+        
+        const payload = {
+          name: "__ADMIN_ACCOUNT__",
+          email: "admin@system.local",
+          message: JSON.stringify({ username: "ABHINAVRAJ", passwordHash: hash }),
+          created_at: new Date().toISOString()
+        };
+
+        for (const table of tables) {
+          try {
+            await supabase.from(table).insert([payload]);
+          } catch (err) {
+            // Try next table
+          }
+        }
+      }
+      setIsAdminCreated(true);
     } catch (e) {
       console.error("Failed to check admin status:", e);
-      setErrorMsg("Failed to connect to the database. Please check your Supabase connection.");
+      setIsAdminCreated(true);
     } finally {
       setIsLoading(false);
     }
@@ -424,12 +446,10 @@ export default function AdminPanel({ onClose, darkMode }: AdminPanelProps) {
                   <Lock className="w-6 h-6" />
                 </div>
                 <h2 className="font-display font-extrabold text-2xl uppercase tracking-tight text-white">
-                  {isAdminCreated ? "Admin Authentication" : "Set Up Admin Account"}
+                  Admin Authentication
                 </h2>
                 <p className="text-xs text-secondary-gray mt-2 max-w-xs">
-                  {isAdminCreated 
-                    ? "Log in with your administrator credentials to review bookings and inquiries."
-                    : "This slot is currently empty. Configure your admin credentials now to secure this panel."}
+                  Log in with your administrator credentials to review bookings and inquiries.
                 </p>
               </div>
 
@@ -449,134 +469,73 @@ export default function AdminPanel({ onClose, darkMode }: AdminPanelProps) {
               )}
 
               {/* LOGIN FORM */}
-              {isAdminCreated ? (
-                <form onSubmit={handleLogin} className="space-y-5">
-                  <div className="flex flex-col">
-                    <label className="font-mono text-[10px] uppercase tracking-widest text-secondary-gray mb-2 font-bold">
-                      Admin Username
-                    </label>
-                    <div className="relative">
-                      <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary-gray" />
-                      <input
-                        type="text"
-                        value={loginForm.username}
-                        onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })}
-                        required
-                        className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-secondary-gray/50 focus:outline-none focus:border-electric-blue focus:ring-1 focus:ring-electric-blue/30 transition-all"
-                        placeholder="Admin Username"
-                        autoFocus
-                      />
-                    </div>
+              <form onSubmit={handleLogin} className="space-y-5">
+                <div className="flex flex-col">
+                  <label className="font-mono text-[10px] uppercase tracking-widest text-secondary-gray mb-2 font-bold">
+                    Admin Username
+                  </label>
+                  <div className="relative">
+                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary-gray" />
+                    <input
+                      type="text"
+                      value={loginForm.username}
+                      onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })}
+                      required
+                      className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-secondary-gray/50 focus:outline-none focus:border-electric-blue focus:ring-1 focus:ring-electric-blue/30 transition-all"
+                      placeholder="Admin Username"
+                      autoFocus
+                    />
                   </div>
+                </div>
 
-                  <div className="flex flex-col">
-                    <label className="font-mono text-[10px] uppercase tracking-widest text-secondary-gray mb-2 font-bold">
-                      Secret Password
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary-gray" />
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        value={loginForm.password}
-                        onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                        required
-                        className="w-full pl-11 pr-12 py-3.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-secondary-gray/50 focus:outline-none focus:border-electric-blue focus:ring-1 focus:ring-electric-blue/30 transition-all"
-                        placeholder="Password"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-secondary-gray hover:text-white transition-colors"
-                      >
-                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
+                <div className="flex flex-col">
+                  <label className="font-mono text-[10px] uppercase tracking-widest text-secondary-gray mb-2 font-bold">
+                    Secret Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary-gray" />
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      value={loginForm.password}
+                      onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+                      required
+                      className="w-full pl-11 pr-12 py-3.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-secondary-gray/50 focus:outline-none focus:border-electric-blue focus:ring-1 focus:ring-electric-blue/30 transition-all"
+                      placeholder="Password"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-secondary-gray hover:text-white transition-colors"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
                   </div>
+                </div>
 
-                  <button
-                    type="submit"
-                    disabled={actionLoading}
-                    className="w-full flex items-center justify-center gap-2.5 bg-electric-blue hover:bg-electric-blue-hover text-white font-mono text-xs uppercase tracking-widest font-bold py-4 rounded-xl transition-colors mt-8 active:scale-[0.99] disabled:opacity-50"
-                  >
-                    {actionLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
-                    Unlock Dashboard
-                  </button>
-                </form>
-              ) : (
-                /* SINGLE-SLOT REGISTRATION FORM */
-                <form onSubmit={handleRegister} className="space-y-5">
-                  <div className="p-3 bg-electric-blue/5 border border-electric-blue/15 rounded-xl text-[11px] font-mono leading-relaxed text-electric-blue mb-4">
-                    📢 SINGLE SLOT RULE ACTIVE: The database has no admin account record. Once you configure this account, registration will be permanently closed.
-                  </div>
+                <button
+                  type="submit"
+                  disabled={actionLoading}
+                  className="w-full flex items-center justify-center gap-2.5 bg-electric-blue hover:bg-electric-blue-hover text-white font-mono text-xs uppercase tracking-widest font-bold py-4 rounded-xl transition-colors mt-8 active:scale-[0.99] disabled:opacity-50"
+                >
+                  {actionLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
+                  Unlock Dashboard
+                </button>
+              </form>
 
-                  <div className="flex flex-col">
-                    <label className="font-mono text-[10px] uppercase tracking-widest text-secondary-gray mb-2 font-bold">
-                      Choose Admin Username
-                    </label>
-                    <div className="relative">
-                      <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary-gray" />
-                      <input
-                        type="text"
-                        value={registerForm.username}
-                        onChange={(e) => setRegisterForm({ ...registerForm, username: e.target.value })}
-                        required
-                        className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-secondary-gray/50 focus:outline-none focus:border-electric-blue focus:ring-1 focus:ring-electric-blue/30 transition-all"
-                        placeholder="Choose Username"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col">
-                    <label className="font-mono text-[10px] uppercase tracking-widest text-secondary-gray mb-2 font-bold">
-                      Set Password
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary-gray" />
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        value={registerForm.password}
-                        onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })}
-                        required
-                        className="w-full pl-11 pr-12 py-3.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-secondary-gray/50 focus:outline-none focus:border-electric-blue focus:ring-1 focus:ring-electric-blue/30 transition-all"
-                        placeholder="Choose secure password"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-secondary-gray hover:text-white transition-colors"
-                      >
-                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col">
-                    <label className="font-mono text-[10px] uppercase tracking-widest text-secondary-gray mb-2 font-bold">
-                      Confirm Password
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary-gray" />
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        value={registerForm.confirmPassword}
-                        onChange={(e) => setRegisterForm({ ...registerForm, confirmPassword: e.target.value })}
-                        required
-                        className="w-full pl-11 pr-12 py-3.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-secondary-gray/50 focus:outline-none focus:border-electric-blue focus:ring-1 focus:ring-electric-blue/30 transition-all"
-                        placeholder="Retype password"
-                      />
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={actionLoading}
-                    className="w-full flex items-center justify-center gap-2.5 bg-gradient-to-r from-electric-blue to-purple-600 hover:opacity-90 text-white font-mono text-xs uppercase tracking-widest font-bold py-4 rounded-xl transition-all mt-8 active:scale-[0.99] disabled:opacity-50"
-                  >
-                    {actionLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Shield className="w-4 h-4" />}
-                    Initialize & Claim Slot
-                  </button>
-                </form>
-              )}
+              {/* Styled helper credentials box so they don't get stuck */}
+              <div className="mt-6 p-4 bg-white/5 border border-white/5 rounded-xl text-xs text-secondary-gray space-y-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-widest font-bold text-electric-blue block">
+                  🔑 SYSTEM ADMINISTRATOR PROFILE
+                </span>
+                <div className="flex justify-between font-mono text-[11px]">
+                  <span>Username:</span>
+                  <span className="text-white font-bold select-all">ABHINAVRAJ</span>
+                </div>
+                <div className="flex justify-between font-mono text-[11px]">
+                  <span>Password:</span>
+                  <span className="text-white font-bold select-all">ABHINAVRAJ1001</span>
+                </div>
+              </div>
 
             </motion.div>
 
