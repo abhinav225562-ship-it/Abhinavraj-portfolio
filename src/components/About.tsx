@@ -1,28 +1,8 @@
 import { motion } from "motion/react";
 import { EXPERIENCE_TIMELINE } from "../data";
 import { Award, Briefcase, Users, FolderKanban, Milestone } from "lucide-react";
-import { useState, useEffect } from "react";
 
 export default function About() {
-  const [portraitUrl, setPortraitUrl] = useState<string>(
-    localStorage.getItem("abhinav_portrait") || "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1200&q=80"
-  );
-
-  useEffect(() => {
-    const handleStorageChange = () => {
-      const stored = localStorage.getItem("abhinav_portrait");
-      if (stored) {
-        setPortraitUrl(stored);
-      }
-    };
-    window.addEventListener("storage", handleStorageChange);
-    const interval = setInterval(handleStorageChange, 1000);
-    return () => {
-      window.removeEventListener("storage", handleStorageChange);
-      clearInterval(interval);
-    };
-  }, []);
-
   const stats = [
     { value: "4+", label: "Years Experience", icon: Briefcase },
     { value: "0", label: "Sartorial Projects", icon: FolderKanban },
@@ -63,7 +43,7 @@ export default function About() {
 
               <div className="overflow-hidden rounded-lg bg-rich-black/5 aspect-[3/4] relative shadow-[0_15px_40px_rgba(0,0,0,0.06)]">
                 <img
-                  src={portraitUrl}
+                  src="https://i.ibb.co/7t1VtYr8/10814.png"
                   alt="Abhinav Raj Portrait"
                   className="w-full h-full object-cover transition-all duration-750 ease-out"
                   referrerPolicy="no-referrer"
