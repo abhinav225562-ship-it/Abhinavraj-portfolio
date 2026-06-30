@@ -1,32 +1,9 @@
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowDown, Camera, Play, ChevronRight, Upload, Settings, Sparkles } from "lucide-react";
-import React, { useState, useRef, useEffect } from "react";
+import { ArrowDown, Play, ChevronRight, Settings, Sparkles } from "lucide-react";
+import React, { useState } from "react";
 
 export default function Hero() {
-  const [portraitUrl, setPortraitUrl] = useState<string>(
-    localStorage.getItem("abhinav_portrait") || "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=1200&q=80"
-  );
   const [showWhatAmIDoing, setShowWhatAmIDoing] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64String = reader.result as string;
-        setPortraitUrl(base64String);
-        localStorage.setItem("abhinav_portrait", base64String);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleTriggerUpload = () => {
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
-  };
 
   const handleScrollDown = () => {
     const el = document.getElementById("about");
@@ -204,33 +181,18 @@ export default function Hero() {
 
             {/* Overlapping Hero Image Frame */}
             <motion.div
-              onClick={handleTriggerUpload}
-              className="relative w-[85%] md:w-[70%] aspect-[3/4] rounded-lg overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.1)] border-4 border-white dark:border-rich-black z-10 group cursor-pointer bg-transparent"
+              className="relative w-[85%] md:w-[70%] aspect-[3/4] rounded-lg overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.1)] border-4 border-white dark:border-rich-black z-10 group bg-transparent"
               initial={{ y: 80, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.2, duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
             >
-              <input
-                type="file"
-                ref={fileInputRef}
-                className="hidden"
-                accept="image/*"
-                onChange={handleImageUpload}
-              />
               <img
-                src={portraitUrl}
+                src="https://i.ibb.co/7t1VtYr8/10814.png"
                 alt="Abhinav Raj Editorial Portrait"
                 className="w-full h-full object-cover transition-all duration-700 ease-out scale-105 group-hover:scale-100"
                 referrerPolicy="no-referrer"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60 group-hover:opacity-20 transition-opacity duration-300" />
-              
-              {/* Overlay with Upload Icon */}
-              <div className="absolute inset-0 bg-rich-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center text-white gap-2 z-20">
-                <Upload className="w-8 h-8 text-electric-blue animate-pulse" />
-                <span className="font-mono text-[10px] uppercase tracking-widest font-bold">Upload Portrait</span>
-                <span className="font-mono text-[8px] text-secondary-gray uppercase">Supports PNG (Transparent)</span>
-              </div>
 
               {/* Bottom tag inside photo */}
               <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end text-white text-[10px] font-mono tracking-wider z-10">
