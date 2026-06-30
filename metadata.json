@@ -1,0 +1,8 @@
+{
+  "name": "ABHINAV RAJ Portfolio",
+  "description": "Modern editorial luxury portfolio website for Abhinav Raj, a professional vintage automobile photographer and creative director.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
