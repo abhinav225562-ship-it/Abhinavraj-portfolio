@@ -522,21 +522,6 @@ export default function AdminPanel({ onClose, darkMode }: AdminPanelProps) {
                 </button>
               </form>
 
-              {/* Styled helper credentials box so they don't get stuck */}
-              <div className="mt-6 p-4 bg-white/5 border border-white/5 rounded-xl text-xs text-secondary-gray space-y-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-widest font-bold text-electric-blue block">
-                  🔑 SYSTEM ADMINISTRATOR PROFILE
-                </span>
-                <div className="flex justify-between font-mono text-[11px]">
-                  <span>Username:</span>
-                  <span className="text-white font-bold select-all">ABHINAVRAJ</span>
-                </div>
-                <div className="flex justify-between font-mono text-[11px]">
-                  <span>Password:</span>
-                  <span className="text-white font-bold select-all">ABHINAVRAJ1001</span>
-                </div>
-              </div>
-
             </motion.div>
 
             {/* Go Back to Home Button - placed at the bottom of the page */}
